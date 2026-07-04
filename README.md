@@ -32,12 +32,24 @@ Agent Smith 是一款 macOS 桌面应用，专为同时使用多款 AI 编程工
 
 Cursor、Kimi 侧重用量追踪（见下文），无 Profile 管理。
 
-### 2. Token 用量分析 — "看清每一笔开销"
+### 2. Providers — "实时配额与控制台"
+
+侧边栏 **Providers** 分组，与 Agents 配置分离：
+
+| Provider | 能力 |
+|----------|------|
+| **Kimi** | 周配额 + 5 小时滚动窗口 + 模型权限（官方 Usage API） |
+| **MiMo** | 内嵌小米 MiMo Token Plan 官方控制台 |
+| **Cursor** | 内嵌 Spending 控制台（登录态与 Agent 页共用，供 API 增量同步） |
+
+Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」）。
+
+### 3. Token 用量分析 — "看清每一笔开销"
 
 从各 Agent **本地日志增量导入**，汇总到你的私人数据库：
 
 **支持的数据源：**
-- Claude Code · Codex · Hermes · Cursor（CSV）· Kimi
+- Claude Code · Codex · Hermes · Cursor（CSV + API 增量）· Kimi
 
 **总览面板：**
 - 总处理 Token 数（动态数字动画）
@@ -59,23 +71,28 @@ Cursor、Kimi 侧重用量追踪（见下文），无 Profile 管理。
 
 **时间范围：** 今天 / 7·30·90·180 天 / 自定义
 
-### 3. Kimi 实时配额
+**Cursor 特别说明：**
+- 首次需从 Cursor Usage 页下载全量 CSV 并导入一次
+- 之后 Token 页自动刷新会**主动拉取增量**，无需每次去 Agent 页手动导出
+- 用量 CSV 始终保存在应用目录**同一个文件**里，增量追加，不会越下越多
 
-在 Kimi 页面查看官方 Usage API 返回的：
+### 4. Kimi 实时配额
+
+在 **Providers → Kimi** 查看官方 Usage API 返回的：
 - **周配额**（已用 / 总量 / 重置时间）
 - **5 小时滚动窗口**
 - 会员计划与模型权限（高速版标识）
 
-> 注：API 报的是**请求次数**配额；Token 历史仍来自会话日志导入。
+> 注：API 报的是**请求次数**配额；Token 历史仍来自会话日志导入。Agents → Kimi 保留日志路径配置。
 
-### 4. 智能自动刷新
+### 5. 智能自动刷新
 
-- **Token 分析**：打开 Token 页时按设定间隔自动扫描新日志；**进入页面立即刷新一次**；离开即停止
-- **Agents 用量**：打开 Kimi 页时按同样机制拉取实时配额
+- **Token 分析**：打开 Token 页时按设定间隔自动扫描；**进入页面立即刷新**；扫描前会自动尝试 Cursor API 增量同步（已登录且完成首次导入时）
+- **Providers**：各 Provider **独立间隔**（Kimi API / MiMo·Cursor 内嵌页）；进入页立即刷新一次
 
-间隔在 Settings 中独立配置（手动 / 15s / 30s / …）。
+间隔在 Settings 中配置（Token 全局 + 各 Provider 分项；支持手动 / 15s / 30s / …）。
 
-### 5. iCloud 数据库备份
+### 6. iCloud 数据库备份
 
 - 本地 SQLite 始终是写入源
 - 有变更时自动将数据库快照上传到 iCloud Drive
@@ -97,7 +114,12 @@ Cursor、Kimi 侧重用量追踪（见下文），无 Profile 管理。
 │  Cursor  │  │ ○ Personal         │      │
 │  Kimi    │  └────────────────────┘      │
 │          │                              │
-│ Utilities│  [实时配额 · Kimi 页]         │
+│Providers │  Kimi 配额 · MiMo · Cursor   │
+│  Kimi    │  （内嵌控制台 / API）         │
+│  MiMo    │                              │
+│  Cursor  │                              │
+│          │                              │
+│ Utilities│  Smart Git                   │
 │ Smart Git│                              │
 │          │                              │
 │ Stats    │  Token 趋势图 + 明细          │
@@ -119,13 +141,16 @@ Cursor、Kimi 侧重用量追踪（见下文），无 Profile 管理。
 **场景二：多 Agent 统一看用量**  
 打开 Token 页，左侧选「全部」或单个 Agent，看趋势图和模型占比。
 
-**场景三：Kimi 配额心里有数**  
-打开 Kimi 页，看本周还剩多少请求、5 小时窗口是否快满。
+**场景三：Kimi / Cursor 配额心里有数**  
+打开 **Providers → Kimi** 看本周请求配额；**Providers → Cursor** 登录后看 Spending。
 
-**场景四：换 Mac 不丢数据**  
+**场景四：Cursor 用量自动跟上**  
+完成一次全量 CSV 导入后，开着 Token 页即可按间隔自动增量同步，不用来回切页面。
+
+**场景五：换 Mac 不丢数据**  
 开启 iCloud 同步；新机器安装后从 iCloud 恢复 Profile 和 Token 历史。
 
-**场景五：补扫遗漏**  
+**场景六：补扫遗漏**  
 Settings → 补扫遗漏：重读日志文件，只补充之前漏掉的 Token 记录，不重复计数。
 
 ---
@@ -135,7 +160,8 @@ Settings → 补扫遗漏：重读日志文件，只补充之前漏掉的 Token 
 - **纯本地运行** — 配置与 Token 数据存在你的 Mac（及可选 iCloud 快照）
 - **自动备份** — 每次写入配置文件前自动备份原文件
 - **敏感信息保护** — API Key 等字段在界面中自动隐藏
-- Kimi 配额 API 仅在你打开 Kimi 页且已配置 Key 时请求
+- Kimi 配额 API 仅在你打开 Providers → Kimi 且已配置 Key 时请求
+- Cursor 增量 API 仅在已登录且数据库有基准记录时请求；Cookie 不离开本机
 
 ---
 
@@ -218,8 +244,8 @@ xattr -cr "/Applications/Agent Smith.app"
 2. **首次打开前**执行 `xattr -cr "/Applications/Agent Smith.app"`（或 Finder 右键 → 打开）
 3. 打开 Agent Smith
 4. 侧边栏选择 Agent → 创建 Profile → 填入 API Key 等 → 启用
-5. 打开 **Token** 查看用量；**Settings** 配置自动刷新与 iCloud
-6. （可选）打开 **Kimi** 查看实时配额
+5. 打开 **Token** 查看用量；**Providers** 看 Kimi 配额或 Cursor/MiMo 控制台；**Settings** 配置自动刷新与 iCloud
+6. （Cursor 首次）Providers → Cursor 登录 → 下载全量 CSV → Agents → Cursor 重新导入
 
 ---
 
