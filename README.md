@@ -1,12 +1,12 @@
 # Agent Smith — 你的 AI 工具配置管家
 
-> 一键切换 Claude Code 和 Hermes 的配置预设，实时追踪 Token 消耗，让多环境开发不再手忙脚乱。
+> 一键切换多款 AI Agent 的配置预设，图表化追踪 Token 消耗，Kimi 实时看配额——让多环境开发不再手忙脚乱。
 
 ---
 
 ## 它是谁
 
-Agent Smith 是一款 macOS 桌面应用，专为同时使用多款 AI 编程工具（Claude Code、Hermes）的开发者设计。如果你经常在不同项目之间切换 API Key、模型版本或环境变量，Agent Smith 能让你告别手动改文件的烦恼。
+Agent Smith 是一款 macOS 桌面应用，专为同时使用多款 AI 编程工具（Claude Code、Codex、Hermes、Cursor、Kimi 等）的开发者设计。如果你经常在不同项目之间切换 API Key、模型版本或环境变量，Agent Smith 能让你告别手动改文件的烦恼。
 
 ---
 
@@ -14,33 +14,36 @@ Agent Smith 是一款 macOS 桌面应用，专为同时使用多款 AI 编程工
 
 ### 1. 配置预设管理 — "一键换环境"
 
-工作中你可能同时维护多个项目：
-- 公司项目用企业版 Claude API
-- 个人项目用 OpenRouter 省钱
-- 测试环境用本地 Ollama
+为每个 Agent 创建**多套配置预设（Profile）**，点一下就能切换生效：
 
-Agent Smith 让你为每个工具创建**多套配置预设**，点一下就能切换生效，无需再手动编辑配置文件。
-
-**支持的工具：**
-- **Claude Code** — 管理 `settings.json` 中的环境变量（API Key、模型选择等）
-- **Hermes** — 同时管理 `config.yaml` 的模型配置和 `~/.hermes/.env` 的环境变量
+| Agent | 管理内容 |
+|-------|----------|
+| **Claude Code** | `settings.json` 环境变量（API Key、模型等） |
+| **Codex** | `config.toml` 配置 |
+| **Hermes** | `config.yaml` 模型块 + `~/.hermes/.env` 环境变量 |
+| **Smart Git** | `smart-commit.jsonc` 多 Git Provider（Console URL、模型等） |
 
 **预设能做什么：**
 - 创建、编辑、复制、删除预设
-- 点击"启用"立即写入真实配置文件
+- 点击「启用」立即写入真实配置文件
 - 自动备份原始文件，改错了随时恢复
-- 编辑时自动识别当前服务商，智能推荐对应的环境变量名
+- JSON 导入/导出，批量迁移预设
+- Hermes 按 Provider 智能推荐环境变量名
+
+Cursor、Kimi 侧重用量追踪（见下文），无 Profile 管理。
 
 ### 2. Token 用量分析 — "看清每一笔开销"
 
-Agent Smith 会自动读取 Claude Code 和 Hermes 的本地日志，为你汇总 Token 消耗情况：
+从各 Agent **本地日志增量导入**，汇总到你的私人数据库：
+
+**支持的数据源：**
+- Claude Code · Codex · Hermes · Cursor（CSV）· Kimi
 
 **总览面板：**
-- 总处理 Token 数（带动态数字动画）
-- 请求次数统计
-- 缓存命中率（绿色进度条直观展示）
+- 总处理 Token 数（动态数字动画）
+- 请求次数、缓存命中率
 
-**四大维度拆解：**
+**四大维度：**
 | 维度 | 含义 |
 |------|------|
 | Fresh Input | 全新输入 Token |
@@ -48,16 +51,36 @@ Agent Smith 会自动读取 Claude Code 和 Hermes 的本地日志，为你汇�
 | Creation | 缓存创建 Token |
 | Hit | 缓存命中 Token |
 
-**两种视图：**
-- **按模型分组** — 看哪个模型最费 Token
-- **用量日志** — 逐条查看每次请求的明细
+**图表与分析：**
+- **用量趋势** — 平滑折线 + 悬停明细；可按 Agent 筛选；可切换 Fresh / Output / Hit / Total
+- **按模型 Top N** — 横向条形图
+- **周期占比** — 环形图
+- **明细 Tab** — 按模型分组 / 用量日志列表
 
-**时间范围：**
-今天 / 昨天 / 最近 7 天 / 最近 30 天 / 自定义日期区间
+**时间范围：** 今天 / 7·30·90·180 天 / 自定义
 
-### 3. 智能自动刷新
+### 3. Kimi 实时配额
 
-打开 Token 分析页面时，Agent Smith 可以按设定间隔自动扫描新日志（默认 30 秒），数据实时更新。离开页面自动停止刷新，不浪费系统资源。
+在 Kimi 页面查看官方 Usage API 返回的：
+- **周配额**（已用 / 总量 / 重置时间）
+- **5 小时滚动窗口**
+- 会员计划与模型权限（高速版标识）
+
+> 注：API 报的是**请求次数**配额；Token 历史仍来自会话日志导入。
+
+### 4. 智能自动刷新
+
+- **Token 分析**：打开 Token 页时按设定间隔自动扫描新日志；**进入页面立即刷新一次**；离开即停止
+- **Agents 用量**：打开 Kimi 页时按同样机制拉取实时配额
+
+间隔在 Settings 中独立配置（手动 / 15s / 30s / …）。
+
+### 5. iCloud 数据库备份
+
+- 本地 SQLite 始终是写入源
+- 有变更时自动将数据库快照上传到 iCloud Drive
+- 换机或本地库损坏时，可从 iCloud 恢复 Token 历史与 Profile
+- 启动时若本地为空且云端有备份，会提示是否恢复
 
 ---
 
@@ -67,20 +90,22 @@ Agent Smith 会自动读取 Claude Code 和 Hermes 的本地日志，为你汇�
 ┌─────────────────────────────────────────┐
 │  Agent Smith                            │
 ├──────────┬──────────────────────────────┤
+│ Agents   │  Claude Code / Codex / …     │
+│  Claude  │  ┌────────────────────┐      │
+│  Codex   │  │ Profiles 列表       │      │
+│  Hermes  │  │ ○ Work (Active)    │      │
+│  Cursor  │  │ ○ Personal         │      │
+│  Kimi    │  └────────────────────┘      │
 │          │                              │
-│  Agents  │   Claude Code / Hermes       │
-│  ──────  │   ┌────────────────────┐     │
-│  🤖 CC   │   │ 预设列表            │     │
-│  ⚡ Hermes│   │ ○ Default (Active) │     │
-│          │   │ ○ Work             │     │
-│  Stats   │   │ ○ Personal         │     │
-│  ──────  │   └────────────────────┘     │
-│  📊 Token│                              │
-│          │   [New Profile]              │
-│  ──────  │                              │
-│  ⚙️ 设置 │                              │
-│  ℹ️ 关于 │                              │
+│ Utilities│  [实时配额 · Kimi 页]         │
+│ Smart Git│                              │
 │          │                              │
+│ Stats    │  Token 趋势图 + 明细          │
+│  Token   │                              │
+│──────────│                              │
+│ Settings │                              │
+│ Logs     │                              │
+│ About    │                              │
 └──────────┴──────────────────────────────┘
 ```
 
@@ -88,32 +113,36 @@ Agent Smith 会自动读取 Claude Code 和 Hermes 的本地日志，为你汇�
 
 ## 典型使用场景
 
-**场景一：工作/个人项目切换**
-> 早上到公司，打开 Agent Smith，点击"Work"预设启用公司 API Key；晚上回家切换"Personal"预设，自动切到个人 OpenRouter 账号。
+**场景一：工作/个人项目切换**  
+早上到公司启用「Work」预设；晚上回家切换「Personal」，API Key 自动换好。
 
-**场景二：模型 A/B 测试**
-> 为同一个项目创建 "Claude-4" 和 "Claude-3.7" 两个预设，快速切换对比效果。
+**场景二：多 Agent 统一看用量**  
+打开 Token 页，左侧选「全部」或单个 Agent，看趋势图和模型占比。
 
-**场景三：监控用量防超支**
-> 打开 Token 页面，看今天已经用了多少 Token，缓存命中率如何，哪个模型最烧钱。
+**场景三：Kimi 配额心里有数**  
+打开 Kimi 页，看本周还剩多少请求、5 小时窗口是否快满。
 
-**场景四：新环境快速配置**
-> 复制现有预设，改几个关键值，秒级生成新环境配置。
+**场景四：换 Mac 不丢数据**  
+开启 iCloud 同步；新机器安装后从 iCloud 恢复 Profile 和 Token 历史。
+
+**场景五：补扫遗漏**  
+Settings → 补扫遗漏：重读日志文件，只补充之前漏掉的 Token 记录，不重复计数。
 
 ---
 
 ## 安全与隐私
 
-- **纯本地运行** — 所有数据存储在你的 Mac 上，不会上传到任何服务器
+- **纯本地运行** — 配置与 Token 数据存在你的 Mac（及可选 iCloud 快照）
 - **自动备份** — 每次写入配置文件前自动备份原文件
-- **敏感信息保护** — API Key 等敏感字段在界面中自动隐藏
+- **敏感信息保护** — API Key 等字段在界面中自动隐藏
+- Kimi 配额 API 仅在你打开 Kimi 页且已配置 Key 时请求
 
 ---
 
 ## 系统要求
 
 - macOS 13+（Apple Silicon）
-- 已安装 Claude Code 或 Hermes（可选，未安装也能管理配置）
+- 已安装对应 Agent CLI（可选；未安装也能预先管理配置）
 
 ---
 
@@ -121,12 +150,12 @@ Agent Smith 会自动读取 Claude Code 和 Hermes 的本地日志，为你汇�
 
 从 GitHub 下载的应用会被系统打上 **隔离（quarantine）** 标记。若未做 **Developer ID 签名 + Apple 公证（notarization）**，macOS 会提示「已损坏，无法打开」——这不是应用真的坏了，而是 Gatekeeper 拦截未公证软件。
 
-`make release` 通过 **packages/deploy-cli**（Bun + chalk，彩虹步骤 UI）执行：**签名 → 打包 DMG/ZIP → 公证 → 上传**。
+`just release` 通过 **packages/deploy-cli**（Bun + chalk，彩虹步骤 UI）执行：**签名 → 打包 DMG/ZIP → 公证 → 上传**。
 
 ```bash
-# 发版（每次 make 会先清空 node_modules 再 bun install，对齐干净环境）
-SKIP_NOTARIZE=1 make release   # 未付费开发者计划
-make release                   # 已配置 packages/deploy-cli/scripts/release.env
+# 发版（每次 just 会先清空 node_modules 再 bun install，对齐干净环境）
+SKIP_NOTARIZE=1 just release   # 未付费开发者计划
+just release                   # 已配置 packages/deploy-cli/scripts/release.env
 ```
 
 ### 前提：Apple Developer Program（$99/年）
@@ -145,9 +174,9 @@ make release                   # 已配置 packages/deploy-cli/scripts/release.e
 
 | 方案 | 适合场景 |
 |------|----------|
-| **自己用** | `make build` 本机构建，或 `SKIP_NOTARIZE=1 make release` 后本机 `xattr -cr` |
+| **自己用** | `just build` 本机构建，或 `SKIP_NOTARIZE=1 just release` 后本机 `xattr -cr` |
 | **发给熟人** | Release 附说明：安装后终端执行 `xattr -cr "/Applications/Agent Smith.app"`，或右键 → 打开（首次） |
-| **开源让用户自编译** | `git clone` + `make build`，本机编译无 quarantine |
+| **开源让用户自编译** | `git clone` + `just build`，本机编译无 quarantine |
 | **付费加入开发者计划** | 唯一正规、可大规模分发的方案 |
 
 ### 已加入开发者计划后的一次性配置
@@ -161,12 +190,12 @@ cp packages/deploy-cli/scripts/release.env.example packages/deploy-cli/scripts/r
 # 编辑 NOTARY_APPLE_ID / NOTARY_TEAM_ID / NOTARY_PASSWORD
 ```
 
-4. 在 `main` 分支执行 `make release`
+4. 在 `main` 分支执行 `just release`
 
 ### 临时本机测试（不公证）
 
 ```bash
-SKIP_NOTARIZE=1 make release
+SKIP_NOTARIZE=1 just release
 ```
 
 未公证的包**只能你自己本机用**，发给别人仍会被拦截。
@@ -186,22 +215,11 @@ xattr -cr "/Applications/Agent Smith.app"
 ## 快速开始
 
 1. 从 [Releases](https://github.com/wxyy-org/agent-smith-release/releases) 下载 **Agent Smith.dmg**（推荐）或 **Agent Smith.zip**
-   - **DMG**：打开后将左侧 **Agent Smith.app** 拖入右侧 **Applications（应用程序）**
-   - **ZIP**：解压后将 **Agent Smith.app** 拖入「应用程序」文件夹
-2. **首次打开前必做** — 在终端执行以下命令（否则 macOS 会提示「已损坏，无法打开」）：
-
-```bash
-xattr -cr "/Applications/Agent Smith.app"
-```
-
-   或在 Finder 中 **右键 → 打开**（仅首次需要）。这不是应用坏了，而是系统对未公证下载文件的拦截。
-
+2. **首次打开前**执行 `xattr -cr "/Applications/Agent Smith.app"`（或 Finder 右键 → 打开）
 3. 打开 Agent Smith
-4. 在左侧选择 Claude Code 或 Hermes
-5. 点击"New Profile"创建你的第一个配置预设
-6. 填入 API Key、模型名称等信息，保存
-7. 点击预设左侧的圆圈"启用"，配置立即生效
-8. 切换到"Token"页面查看用量统计
+4. 侧边栏选择 Agent → 创建 Profile → 填入 API Key 等 → 启用
+5. 打开 **Token** 查看用量；**Settings** 配置自动刷新与 iCloud
+6. （可选）打开 **Kimi** 查看实时配额
 
 ---
 
