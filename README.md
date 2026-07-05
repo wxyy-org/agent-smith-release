@@ -88,11 +88,23 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 ### 5. 智能自动刷新
 
 - **Token 分析**：打开 Token 页时按设定间隔自动扫描；**进入页面立即刷新**；扫描前会自动尝试 Cursor API 增量同步（已登录且完成首次导入时）
+- **Token 桌面悬浮窗**（可选）：开启后在 Token 页关闭时仍按**同一间隔**后台扫描（含 Cursor 增量）
 - **Providers**：各 Provider **独立间隔**（Kimi API / MiMo·Cursor 内嵌页）；进入页立即刷新一次
 
-间隔在 Settings 中配置（Token 全局 + 各 Provider 分项；支持手动 / 15s / 30s / …）。
+间隔在 Settings 中配置（Token 全局 + 各 Provider 分项；支持手动 / 15s / 30s / 60s / …）。
 
-### 6. iCloud 数据库备份
+### 6. Token 桌面悬浮窗 — "用量一眼可见"
+
+在 **Settings → Token 分析** 开启后：
+
+- 桌面置顶小窗，玻璃拟态风格
+- **今日 Token**：`108,018,857 ≈ 108.02M` 完整数字 + 简写
+- 请求数、估算费用、Fresh Input / Output 四格拆解；有缓存时显示命中率
+- 扫描状态与下次刷新倒计时
+- **可拖至屏幕外**，位置自动记忆；点击打开 Token 分析页
+- 开启 = **全局后台刷新**；关闭 = 仅 Token 页打开时刷新
+
+### 7. iCloud 数据库备份
 
 - 本地 SQLite 始终是写入源
 - 有变更时自动将数据库快照上传到 iCloud Drive
@@ -145,12 +157,15 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 打开 **Providers → Kimi** 看本周请求配额；**Providers → Cursor** 登录后看 Spending。
 
 **场景四：Cursor 用量自动跟上**  
-完成一次全量 CSV 导入后，开着 Token 页即可按间隔自动增量同步，不用来回切页面。
+完成一次全量 CSV 导入后，开着 Token 页或**桌面悬浮窗**即可按间隔自动增量同步，不用来回切页面。
 
-**场景五：换 Mac 不丢数据**  
+**场景五：桌面悬浮窗盯今日用量**  
+开启 Token 悬浮窗，写代码时瞄一眼今日 Token 与估算费用；关掉主窗口也能后台刷新。
+
+**场景六：换 Mac 不丢数据**  
 开启 iCloud 同步；新机器安装后从 iCloud 恢复 Profile 和 Token 历史。
 
-**场景六：补扫遗漏**  
+**场景七：补扫遗漏**  
 Settings → 补扫遗漏：重读日志文件，只补充之前漏掉的 Token 记录，不重复计数。
 
 ---
