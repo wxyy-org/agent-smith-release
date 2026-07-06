@@ -39,6 +39,7 @@ Cursor、Kimi 侧重用量追踪（见下文），无 Profile 管理。
 | Provider | 能力 |
 |----------|------|
 | **Kimi** | 周配额 + 5 小时滚动窗口 + 模型权限（官方 Usage API） |
+| **Qoder** | 内嵌 Usage 控制台登录 + **Credits 实时配额**（Team Plan 等）；histories 同步进 Token 统计 |
 | **MiMo** | 内嵌小米 MiMo Token Plan 官方控制台 |
 | **Cursor** | 内嵌 Spending 控制台（登录态与 Agent 页共用，供 API 增量同步） |
 
@@ -49,25 +50,27 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 从各 Agent **本地日志增量导入**，汇总到你的私人数据库：
 
 **支持的数据源：**
-- Claude Code · Codex · Hermes · Cursor（CSV + API 增量）· Kimi
+- Claude Code · Codex · Hermes · Cursor（CSV + API 增量）· Kimi · **Qoder**（网页 histories API）
 
 **总览面板：**
 - 总处理 Token 数（动态数字动画）
 - 请求次数、缓存命中率
 
-**四大维度：**
+**Token 五维拆解：**
 | 维度 | 含义 |
 |------|------|
 | Fresh Input | 全新输入 Token |
 | Output | AI 输出 Token |
 | Creation | 缓存创建 Token |
 | Hit | 缓存命中 Token |
+| **Thinking** | 推理 / 思维链 Token |
 
 **图表与分析：**
-- **用量趋势** — 平滑折线 + 悬停明细；可按 Agent 筛选；可切换 Fresh / Output / Hit / Total
+- **用量趋势** — ECharts 平滑折线 + 悬停明细；可按 Agent 筛选（含 **Qoder**）；可切换 Fresh / Output / Hit / **Thinking** / Total
 - **按模型 Top N** — 横向条形图
 - **周期占比** — 环形图
 - **明细 Tab** — 按模型分组 / 用量日志列表
+- **导入格式监控** — Settings 中提示各 Agent 日志出现未知字段（便于跟进上游格式变更）
 
 **时间范围：** 今天 / 7·30·90·180 天 / 自定义
 
@@ -85,9 +88,25 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 
 > 注：API 报的是**请求次数**配额；Token 历史仍来自会话日志导入。Agents → Kimi 保留日志路径配置。
 
+### 4.5 Qoder 实时配额与用量同步
+
+在 **Providers → Qoder**：
+
+- 下方内嵌 **Usage 控制台**（网页登录，Cookie 会话）
+- 上方 **Live Credits Quota**：Team Plan 已用/总量/剩余（官方 v2 API `quota_summary`）
+- **1 Credit ≈ 62,500 输入 Token**（界面与 Token 统计中的估算一致）
+
+**Token 统计联动：**
+
+- 登录后自动拉取 **histories API** 增量，写入本地数据库（`client_app = qoder`）
+- Token 页扫描前也会尝试 Qoder 增量同步（与 Cursor 类似）
+- Token 页左侧可选 **Qoder** 单独看趋势
+
+> 注：Qoder 为企业/团队网页 API，非 OpenAPI Bearer；无 PAT 时也可通过内嵌页登录使用。
+
 ### 5. 智能自动刷新
 
-- **Token 分析**：打开 Token 页时按设定间隔自动扫描；**进入页面立即刷新**；扫描前会自动尝试 Cursor API 增量同步（已登录且完成首次导入时）
+- **Token 分析**：打开 Token 页时按设定间隔自动扫描；**进入页面立即刷新**；扫描前会自动尝试 Cursor / **Qoder** API 增量同步（已登录时）
 - **Token 桌面悬浮窗**（可选）：开启后在 Token 页关闭时仍按**同一间隔**后台扫描（含 Cursor 增量）
 - **Providers**：各 Provider **独立间隔**（Kimi API / MiMo·Cursor 内嵌页）；进入页立即刷新一次
 
@@ -111,6 +130,13 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 - 换机或本地库损坏时，可从 iCloud 恢复 Token 历史与 Profile
 - 启动时若本地为空且云端有备份，会提示是否恢复
 
+### 8. 应用更新
+
+- **About → Updates**：手动 **Check for Updates…**
+- 可选 **Automatically check for updates**（约每天检查一次 GitHub Release）
+- 发现新版本后可 **Install Update**（下载 Release DMG 并重启替换；Release 资产名为 `Agent.Smith.dmg`）
+- 从 Xcode / DerivedData 运行的调试版无法原地安装，可跳转 Release 页手动下载
+
 ---
 
 ## 界面一览
@@ -126,8 +152,9 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 │  Cursor  │  │ ○ Personal         │      │
 │  Kimi    │  └────────────────────┘      │
 │          │                              │
-│Providers │  Kimi 配额 · MiMo · Cursor   │
-│  Kimi    │  （内嵌控制台 / API）         │
+│Providers │  Kimi · Qoder · MiMo · Cursor   │
+│  Kimi    │  （API / 内嵌控制台）           │
+│  Qoder   │                              │
 │  MiMo    │                              │
 │  Cursor  │                              │
 │          │                              │
@@ -168,6 +195,12 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 **场景七：补扫遗漏**  
 Settings → 补扫遗漏：重读日志文件，只补充之前漏掉的 Token 记录，不重复计数。
 
+**场景八：Qoder 团队 Credits 与 Token 一起看**  
+Providers → Qoder 登录后看 Team Plan 配额；Token 页选 Qoder 看历史消耗曲线。
+
+**场景九：Stay up to date**  
+About 开启自动检查更新，或手动 Check for Updates，一键安装最新 Release。
+
 ---
 
 ## 安全与隐私
@@ -177,6 +210,8 @@ Settings → 补扫遗漏：重读日志文件，只补充之前漏掉的 Token 
 - **敏感信息保护** — API Key 等字段在界面中自动隐藏
 - Kimi 配额 API 仅在你打开 Providers → Kimi 且已配置 Key 时请求
 - Cursor 增量 API 仅在已登录且数据库有基准记录时请求；Cookie 不离开本机
+- Qoder 配额 / histories 仅在 Providers 页已登录且 session 有效时请求；Cookie 不离开本机
+- 检查更新仅访问 GitHub Release API / 下载 DMG，不上传本地数据
 
 ---
 
@@ -259,8 +294,10 @@ xattr -cr "/Applications/Agent Smith.app"
 2. **首次打开前**执行 `xattr -cr "/Applications/Agent Smith.app"`（或 Finder 右键 → 打开）
 3. 打开 Agent Smith
 4. 侧边栏选择 Agent → 创建 Profile → 填入 API Key 等 → 启用
-5. 打开 **Token** 查看用量；**Providers** 看 Kimi 配额或 Cursor/MiMo 控制台；**Settings** 配置自动刷新与 iCloud
+5. 打开 **Token** 查看用量；**Providers** 看 Kimi / **Qoder** / Cursor / MiMo；**Settings** 配置自动刷新与 iCloud
 6. （Cursor 首次）Providers → Cursor 登录 → 下载全量 CSV → Agents → Cursor 重新导入
+7. （Qoder）Providers → Qoder 登录 → 上方看 Credits 配额 → Token 页可筛 Qoder
+8. **About** 可检查应用更新
 
 ---
 
