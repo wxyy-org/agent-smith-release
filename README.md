@@ -278,7 +278,11 @@ SKIP_NOTARIZE=1 just release
 
 ### 用户侧临时绕过（未付费发版时必需告知用户）
 
-安装后执行：
+**DMG 安装器**（磁盘映像里的 Agent Smith，尚未装进 Applications 时）若提示无法验证：
+
+- 在 DMG 窗口内 **右键 → 打开** 该图标（仅首次），或改用 **ZIP** 安装
+
+**已安装到 Applications 后**若提示已损坏或无法打开：
 
 ```bash
 xattr -cr "/Applications/Agent Smith.app"
