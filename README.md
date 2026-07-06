@@ -278,9 +278,16 @@ SKIP_NOTARIZE=1 just release
 
 ### 用户侧临时绕过（未付费发版时必需告知用户）
 
-**DMG 安装器**（磁盘映像里的 Agent Smith，尚未装进 Applications 时）若提示无法验证：
+**DMG 安装（双击，不要拖拽）**
 
-- 在 DMG 窗口内 **右键 → 打开** 该图标（仅首次），或改用 **ZIP** 安装
+1. 打开 **Agent Smith.dmg**
+2. 在磁盘映像窗口内 **双击 Agent Smith**（背景图上的图标）
+3. 按提示输入密码，等待安装完成
+4. **不要**把 DMG 里的 Agent Smith 拖进 Applications（那是安装器，拖进去会报错）
+
+若双击提示无法验证：在 DMG 窗口内 **右键 → 打开**（仅首次）。
+
+**已误拖进 Applications 时**：把 `/Applications/Agent Smith.app` 移到废纸篓，重新打开 DMG 再双击安装。
 
 **已安装到 Applications 后**若提示已损坏或无法打开：
 
