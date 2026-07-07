@@ -94,7 +94,7 @@ Agents 页顶部可一键跳转对应 Provider（如「查看 Cursor 配额」�
 
 - 下方内嵌 **Usage 控制台**（网页登录，Cookie 会话）
 - 上方 **Live Credits Quota**：Team Plan 已用/总量/剩余（官方 v2 API `quota_summary`）
-- **1 Credit ≈ 62,500 输入 Token**（界面与 Token 统计中的估算一致）
+- **1 Credit ≈ 1,000 输入 Token**（界面与 Token 统计中的估算一致）
 
 **Token 统计联动：**
 
