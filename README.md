@@ -226,12 +226,12 @@ About 开启自动检查更新，或手动 Check for Updates，一键安装最�
 
 从 GitHub 下载的应用会被系统打上 **隔离（quarantine）** 标记。若未做 **Developer ID 签名 + Apple 公证（notarization）**，macOS 会提示「已损坏，无法打开」——这不是应用真的坏了，而是 Gatekeeper 拦截未公证软件。
 
-`just release` 通过 **packages/deploy-cli**（Bun + chalk，彩虹步骤 UI）执行：**签名 → 打包 DMG/ZIP → 公证 → 上传**。
+`just release` 直接执行根目录的 `scripts/release.sh`（bash）：**预检 → 合并 dev→main → 推送并等待 CI → 本地 Release 构建 → 签名 → 打包 DMG/ZIP → 公证 → 上传 → 同步回 dev**。编译日志通过 `xcbeautify` 输出（如未安装请先运行 `brew install xcbeautify`）。
 
 ```bash
-# 发版（每次 just 会先清空 node_modules 再 bun install，对齐干净环境）
+# 发版（需工作区干净、当前在 dev 或 main 分支；直接运行 bash 脚本，无需 bun/node）
 SKIP_NOTARIZE=1 just release   # 未付费开发者计划
-just release                   # 已配置 packages/deploy-cli/scripts/release.env
+just release                   # 已配置 scripts/release.env
 ```
 
 ### 前提：Apple Developer Program（$99/年）
@@ -262,7 +262,7 @@ just release                   # 已配置 packages/deploy-cli/scripts/release.e
 3. 复制配置模板并填写：
 
 ```bash
-cp packages/deploy-cli/scripts/release.env.example packages/deploy-cli/scripts/release.env
+cp scripts/release.env.example scripts/release.env
 # 编辑 NOTARY_APPLE_ID / NOTARY_TEAM_ID / NOTARY_PASSWORD
 ```
 
