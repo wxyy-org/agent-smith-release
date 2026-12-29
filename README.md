@@ -5,8 +5,9 @@ Agent Smith 是一款 macOS 原生小工具，帮你把多款 AI 编程助手（
 ## 能做什么（功能亮点）
 
 - **配置档案一键切换**：为 Claude Code、Codex、Hermes 分别保存多套配置（不同 Key、接口地址、模型组合），点一下即可启用并写入对应配置文件；菜单栏也能快速切换 Profile。
-- **多平台额度与控制台集中看**：内置 Kimi、MiMo、Cursor、Qoder 四个入口，查看 Kimi 实时配额与用量热力图，或在内嵌网页里直接登录 MiMo、Cursor、Qoder 官方控制台（Qoder 登录后自动同步用量记录）。
-- **Tokens 用量与参考花费一目了然**：自动扫描本地日志和平台用量数据，按输入、输出、缓存写入、缓存命中、思考五类 Token 细分统计，支持 Today / 近 7 天 / 近 30 天 / 自定义日期筛选、趋势图、模型排行和最近记录，并给出参考成本估算（估算值非官方账单）。
+- **多平台额度与控制台集中看**：查看 Kimi 实时配额与用量热力图（Kimi 入口位于侧边栏 **Agents** 分组，配额页与 API Key 逻辑不变），或在内嵌网页里直接登录 MiMo、Cursor、Qoder 官方控制台（入口位于侧边栏 **Providers** 分组，受显隐配置影响；Qoder 登录后自动同步用量记录）。
+- **Tokens 用量与参考花费一目了然**：自动扫描本地日志和平台用量数据（含 Muse Code 本地 `session.jsonl` 会话日志），按输入、输出、缓存写入、缓存命中、思考五类 Token 细分统计，支持 Today / 近 7 天 / 近 30 天 / 自定义日期筛选、趋势图（左侧可按 Muse 等 Agent 筛选）、模型排行和最近记录，并给出参考成本估算（估算值非官方账单；Muse 日志不含金额，只计入 Token 指标、不计入参考成本估算）。
+- **Muse 与 Kimi 归入侧边栏 Agents**：侧边栏条目默认名分别为 `Muse` 与 `Kimi`（Muse 产品说明中仍称 Muse Code），与 Codex、Claude 等同一组，支持在 `设置 → Sidebar` 中改名、显示/隐藏，或在侧边栏拖拽排序，原有自定义名称和隐藏状态继续生效；点开 Muse 页可查看本机 `muse` CLI 安装状态与版本、会话日志目录、会话文件数与已导入用量统计、用量热力图，并支持一键重新扫描和打开日志目录（无会话日志时显示空态提示，不需要 API Key）。
 - **桌面悬浮窗与菜单栏速览**：可开启置顶桌面「Tokens 悬浮窗」看今日用量和费用参考；菜单栏能看今日用量、手动扫描日志、快速切换配置档案。
 - **数据里程碑与自动备份**：「里程碑」页记录最高用量日、熬夜时刻、连续活跃天数等长期数据；支持本地 SQLite 快照备份到 iCloud Drive（可恢复）以及自选本地文件夹定时备份。
 
@@ -68,6 +69,7 @@ Release 页面提供两种下载文件（GitHub 会把文件名里的空格显�
 
 - **应用数据库与本地用量记录**：`~/Library/Application Support/AgentSmith/AgentSmith.sqlite`
   - Cursor 同步下来的用量 CSV 缓存也在该目录的 `cursor/usage-export.csv`。
+- **Muse Code 本地会话日志（只读扫描，不修改）**：默认 `~/.local/share/muse/sessions/YYYY/MM/DD/<session>/session.jsonl`，按优先级读取环境变量 `MUSE_SESSIONS_DIR`，其次 `$XDG_DATA_HOME/muse/sessions`。
 - **被管理的 Agent 配置文件**（切换 Profile 时写入，覆盖前会自动备份到 `~/.agent-smith/backups/`）：
   - Claude Code：`~/.claude/settings.json`
   - Codex：`~/.codex/config.toml`
