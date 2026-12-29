@@ -5,11 +5,15 @@ Agent Smith 是一款 macOS 原生小工具，帮你把多款 AI 编程助手（
 ## 能做什么（功能亮点）
 
 - **配置档案一键切换**：为 Claude Code、Codex、Hermes 分别保存多套配置（不同 Key、接口地址、模型组合），点一下即可启用并写入对应配置文件；菜单栏也能快速切换 Profile。
-- **多平台额度与控制台集中看**：查看 Kimi 实时配额与用量热力图（Kimi 入口位于侧边栏 **Agents** 分组，配额页与 API Key 逻辑不变），或在内嵌网页里直接登录 MiMo、Cursor、Qoder 官方控制台（入口位于侧边栏 **Providers** 分组，受显隐配置影响；Qoder 登录后自动同步用量记录）。
-- **Tokens 用量与参考花费一目了然**：自动扫描本地日志和平台用量数据（含 Muse Code 本地 `session.jsonl` 会话日志），按输入、输出、缓存写入、缓存命中、思考五类 Token 细分统计，支持 Today / 近 7 天 / 近 30 天 / 自定义日期筛选、趋势图（左侧可按 Muse 等 Agent 筛选）、模型排行和最近记录，并给出参考成本估算（估算值非官方账单；Muse 日志不含金额，只计入 Token 指标、不计入参考成本估算）。
-- **Muse 与 Kimi 归入侧边栏 Agents**：侧边栏条目默认名分别为 `Muse` 与 `Kimi`（Muse 产品说明中仍称 Muse Code），与 Codex、Claude 等同一组，支持在 `设置 → Sidebar` 中改名、显示/隐藏，或在侧边栏拖拽排序，原有自定义名称和隐藏状态继续生效；点开 Muse 页可查看本机 `muse` CLI 安装状态与版本、会话日志目录、会话文件数与已导入用量统计、用量热力图，并支持一键重新扫描和打开日志目录（无会话日志时显示空态提示，不需要 API Key）。
+- **多平台额度与控制台集中看**：侧边栏分组按 **Statistics → Utilities → Agents → Providers** 排列（底部 **App** 组固定最后），各组内顺序、改名与隐藏配置照旧。详情页统一以 Kimi 为模板：**Console Quota → Usage Heatmap → Session Folder Path → CLI & Local Usage**（Kimi 页为配额 → 热力图 → 会话目录 → CLI 卡；Muse、Grok Build 的 CLI 卡在最后，Codex、Claude 页末尾也各有对应 CLI 卡）。查看 Kimi 实时配额与用量热力图（Kimi 入口位于侧边栏 **Agents** 分组），Muse 页新增 Muse Code 订阅 Console Quota 面板，或在内嵌网页里直接登录 MiMo、Cursor、Qoder 官方控制台（入口位于侧边栏 **Providers** 分组，受显隐配置影响；Qoder 登录后自动同步用量记录）。Agents 详情页高度可变的各面板（配额、路径、本地用量、Profiles 等）在内容高度变化时会以 250ms 平滑过渡展开/收起，不再突然撑长，热力图保持固定高度不被拉扯，数值原地更新不跳动。
+- **Muse Code 订阅配额卡**：Muse 页首个面板直接读取 Muse Code CLI 的 `~/.config/muse/auth.json` 内联 `dca:` token 查询 `api.meta.ai` 订阅配额，展示档位名与 5 小时窗口、每周窗口的圆环+进度条；**不弹 Keychain 授权、不读浏览器 Cookie**。未登录或 token 失效时提示运行 `muse login`；5 小时窗口空闲暂未返回 `subs_usage` 时如实保留档位并说明，不画伪造的 0% 圆环。
+- **Grok（xAI）状态与可选真实账单配额卡**：侧边栏 **Providers** 分组有 `Grok` 入口。普通推理 Key（`XAI_API_KEY`，从 shell 环境或 `~/.hermes/.env` 读取）展示 `/v1/api-key` 真实返回的 Key 名称、服务端脱敏串、Key/团队禁用与 `team_blocked` 状态，以及 `/v1/models` 真实可达性（如当前团队 `team_blocked = true` 或 HTTP 403 无 credits/licenses 会显著提示并给出团队 Console 处理入口）。首卡为 **Console Quota**：未在 `~/.hermes/.env`（或 shell 环境）配置 `XAI_MANAGEMENT_KEY`（Management Key）时只显示未配置说明卡；配置后通过官方 Management API 画真实**后付费限额使用百分比**（`postpaid/invoice/preview` 的 `amountBeforeVat` 与 `postpaid/spending-limits` 有效限额，仅当限额大于 0 时画圆环），并以文字展示真实预付费美元余额（`prepaid/balance`）与近 30 天消费/Token 用量（`usage`）；限额为 0 或数据缺失时不硬画圆环，绝不伪造数值。Grok Build 页首卡复用同一配额面板。全程只读/账单分析查询，绝不发起计费推理请求。
+- **Tokens 用量与参考花费一目了然**：自动扫描本地日志和平台用量数据（含 Muse Code 本地 `session.jsonl` 会话日志与 Grok Build 本地 `usage.json` 会话台账），按输入、输出、缓存写入、缓存命中、思考五类 Token 细分统计，支持 Today / 近 7 天 / 近 30 天 / 自定义日期筛选、趋势图（左侧可按 Muse、Grok Build 等 Agent 筛选）、模型排行和最近记录，并给出参考成本估算（估算值非官方账单；Muse 与 Grok Build 只计入 Token 指标、不计入参考成本估算）。
+- **Muse、Kimi 与 Grok Build 归入侧边栏 Agents**：Muse、Kimi 默认条目名为 `Muse` 与 `Kimi`（Muse 产品说明中仍称 Muse Code），Grok Build 默认条目名为 `Grok Build`，与 Codex、Claude 等同一组，支持在 `设置 → Sidebar` 中改名、显示/隐藏，或在侧边栏拖拽排序，原有自定义名称和隐藏状态继续生效；点开 Muse / Grok Build 页，在统一顺序（配额 → 热力图 → 会话目录 → 本地用量卡）下查看本机对应 CLI 安装状态与版本、会话日志目录、日志文件数（副行显示台账累计扫过文件数）与已导入用量统计、用量热力图，并支持「重新扫描」（只增量扫当前工具）、「全量扫描」（只从头核对当前工具、不重复计数也不删历史用量）和打开日志目录（本地日志导入不需要 API Key）。
+- **Kimi、Codex、Claude 详情页也有 CLI 与本地用量面板**：Kimi、Codex、Claude 详情页末尾同样提供 `CLI & Local Usage` 卡（与 Muse、Grok Build 共用同一组件，显示与 Tokens 页同口径的统计），展示对应 CLI（`kimi` / `codex` / `claude`）本机安装状态与版本、二进制路径、会话日志文件数（副行台账累计扫过文件数）、已导入用量记录数、五桶 Token 总量、最近用量时间与生效扫描目录（Kimi 兼容 `~/.kimi` 与 `~/.kimi-code` 实际生效根目录）；「重新扫描」「全量扫描」只作用当前工具且不触发在线配额/用量同步，历史记录保留并自动去重。
 - **桌面悬浮窗与菜单栏速览**：可开启置顶桌面「Tokens 悬浮窗」看今日用量和费用参考；菜单栏能看今日用量、手动扫描日志、快速切换配置档案。
 - **数据里程碑与自动备份**：「里程碑」页记录最高用量日、熬夜时刻、连续活跃天数等长期数据；支持本地 SQLite 快照备份到 iCloud Drive（可恢复）以及自选本地文件夹定时备份。
+- **换电脑也能带走本地用量面板数据**：会话文件数、已导入记录与 Token 统计、最近扫描时间和扫描台账都入库随数据库备份/恢复一起走。通过 iCloud 快照恢复（或复制替换数据库文件）到新电脑后，面板无需等本地日志同步就能直接显示历史统计；后续重扫日志按事件唯一身份（而非文件路径）去重，即使复制了日志文件夹或用户名目录变化也不会把用量翻倍。
 
 ## 系统要求
 
@@ -67,9 +71,12 @@ Release 页面提供两种下载文件（GitHub 会把文件名里的空格显�
 
 ## 数据与配置文件位置（卸载或排查时可查看）
 
+- **xAI API 环境变量（仅本地读取，不打印日志）**：`~/.hermes/.env`（或 shell 环境变量，shell 优先）中的 `XAI_API_KEY`（必需，查看 Key/团队状态），以及可选的 `XAI_MANAGEMENT_KEY`（Management API 余额/用量）与可选 `XAI_TEAM_ID`（组织级 Management Key 或未配 `XAI_API_KEY` 时指定团队；平时 `team_id` 由 `/v1/api-key` 自动读取）。换 Key 后直接编辑该文件并到 Grok 页点击「刷新」。
 - **应用数据库与本地用量记录**：`~/Library/Application Support/AgentSmith/AgentSmith.sqlite`
   - Cursor 同步下来的用量 CSV 缓存也在该目录的 `cursor/usage-export.csv`。
 - **Muse Code 本地会话日志（只读扫描，不修改）**：默认 `~/.local/share/muse/sessions/YYYY/MM/DD/<session>/session.jsonl`，按优先级读取环境变量 `MUSE_SESSIONS_DIR`，其次 `$XDG_DATA_HOME/muse/sessions`。
+- **Muse Code 订阅配额登录态（只读 `auth.json`，不碰 Keychain）**：优先读取 `~/.config/muse/auth.json` 里的 `providers.meta.access_token`（须为 `dca:` 前缀的 device-code token；显式设置 `MUSE_AUTH_PATH` 时优先该路径，兼容 `$XDG_CONFIG_HOME/muse/auth.json` 回退）。文件缺失、无内联 token 或 401 时页面显示未登录空态，提示运行 `muse login`。
+- **Grok Build 本地用量台账（只读扫描，不修改）**：默认 `~/.grok/sessions/<项目目录编码>/<session-id>/usage.json`（设置环境变量 `GROK_HOME` 时默认根目录为 `$GROK_HOME/sessions`），自动避开子 agent 重复台账与 fork 继承的历史轮次，按实际模型与五类 Token 统计。
 - **被管理的 Agent 配置文件**（切换 Profile 时写入，覆盖前会自动备份到 `~/.agent-smith/backups/`）：
   - Claude Code：`~/.claude/settings.json`
   - Codex：`~/.codex/config.toml`
