@@ -1,11 +1,12 @@
 # Agent Smith
 
-Agent Smith 是一款 macOS 原生小工具，帮你把多款 AI 编程助手（Claude Code、Codex、Hermes 等）的配置预设收在一处一键切换，并自动汇总它们的 Token 用量与费用参考估算。
+Agent Smith 是一款 macOS 原生小工具，集中展示多款 AI 编程助手（Claude Code、Codex、Hermes 等）的实时配额与 Token 用量，并支持 Claude Code、Hermes 的配置预设一键切换与 Codex 外部编辑器直达。
 
 ## 能做什么（功能亮点）
 
-- **配置档案一键切换**：为 Claude Code、Codex、Hermes 分别保存多套配置（不同 Key、接口地址、模型组合），点一下即可启用并写入对应配置文件；菜单栏也能快速切换 Profile。
-- **多平台额度与控制台集中看**：侧边栏分组按 **Statistics → Utilities → Agents → Providers** 排列（底部 **App** 组固定最后），各组内顺序、改名与隐藏配置照旧。详情页统一以 Kimi 为模板：**Console Quota → Usage Heatmap → Session Folder Path → CLI & Local Usage**（Kimi 页为配额 → 热力图 → 会话目录 → CLI 卡；Muse、Grok Build 的 CLI 卡在最后，Codex、Claude 页末尾也各有对应 CLI 卡）。查看 Kimi 实时配额与用量热力图（Kimi 入口位于侧边栏 **Agents** 分组），Muse 页新增 Muse Code 订阅 Console Quota 面板，或在内嵌网页里直接登录 MiMo、Qoder 官方控制台（入口位于侧边栏 **Providers** 分组，受显隐配置影响；Qoder 登录后自动同步用量记录）。原 Cursor 入口已更名为 **Cursor (Legacy)**：保留本地历史 CSV 查看与带确认提示的手动重导合并（已停用在线 CSV API 同步与内嵌 Spending 网页），并提供 Grok Build 官方用量页（`grok.com/dashboard/usage`）与 legacy 账单页（`grok.com/dashboard/billing`）外链；Grok Build 新用量由 Agents → Grok Build 本地 `~/.grok/sessions` 解析展示。Agents 详情页高度可变的各面板（配额、路径、本地用量、Profiles 等）在内容高度变化时会以 250ms 平滑过渡展开/收起，不再突然撑长，热力图保持固定高度不被拉扯，数值原地更新不跳动。
+- **配置档案一键切换（Claude Code、Hermes）**：为 Claude Code、Hermes 分别保存多套配置（不同 Key、接口地址、模型组合），点一下即可启用并写入对应配置文件；菜单栏也能快速切换这些工具的 Profile。
+- **Codex 配置改为外部编辑器管理（不再写入 `config.toml`）**：由于 TOML 空值/布尔类型易写错且 Codex 新版 `config.toml` 格式持续演进（曾出现把布尔写成字符串、空模型/provider 名写盘导致 Codex 无法启动的风险），Codex 页已移除 Profiles 面板、新建/编辑/启停与导入导出按钮；`Config file path` 卡只读展示 `~/.codex/config.toml` 路径（可直接复制），点「**在编辑器打开**」即可用你设置的默认编辑器修改配置（保存后重启 Codex 生效），或点「**在 Finder 中显示**」定位文件。升级启动时会自动清理 Agent Smith 数据库里旧的 Codex Profile 记录，**不影响任何 Token 用量统计、配额面板或你的 `config.toml` 文件本身**。
+- **多平台额度与控制台集中看**：侧边栏分组按 **Statistics → Utilities → Agents → Providers** 排列（底部 **App** 组固定最后），各组内顺序、改名与隐藏配置照旧。详情页统一以 Kimi 为模板：**Console Quota → Usage Heatmap → Session Folder Path → CLI & Local Usage**（Kimi 页为配额 → 热力图 → 会话目录 → CLI 卡；Muse、Grok Build 的 CLI 卡在最后，Claude 页保留 Profiles 与路径卡且末尾有 Claude CLI 卡，Codex 页为只读 Config file path → 配额 → 热力图 → Codex CLI 卡）。查看 Kimi 实时配额与用量热力图（Kimi 入口位于侧边栏 **Agents** 分组），Muse 页新增 Muse Code 订阅 Console Quota 面板，或在内嵌网页里直接登录 MiMo、Qoder 官方控制台（入口位于侧边栏 **Providers** 分组，受显隐配置影响；Qoder 登录后自动同步用量记录）。原 Cursor 入口已更名为 **Cursor (Legacy)**：保留本地历史 CSV 查看与带确认提示的手动重导合并（已停用在线 CSV API 同步与内嵌 Spending 网页），并提供 Grok Build 官方用量页（`grok.com/dashboard/usage`）与 legacy 账单页（`grok.com/dashboard/billing`）外链；Grok Build 新用量由 Agents → Grok Build 本地 `~/.grok/sessions` 解析展示。Agents 详情页高度可变的各面板（配额、路径、本地用量、Profiles 等）在内容高度变化时会以 250ms 平滑过渡展开/收起，不再突然撑长，热力图保持固定高度不被拉扯，数值原地更新不跳动。
 - **Muse Code 订阅配额卡**：Muse 页首个面板直接读取 Muse Code CLI 的 `~/.config/muse/auth.json` 内联 `dca:` token 查询 `api.meta.ai` 订阅配额，展示档位名与 5 小时窗口、每周窗口的圆环+进度条；**不弹 Keychain 授权、不读浏览器 Cookie**。未登录或 token 失效时提示运行 `muse login`；5 小时窗口空闲暂未返回 `subs_usage` 时如实保留档位并说明，不画伪造的 0% 圆环。
 - **Grok（xAI）状态与可选真实账单配额卡**：侧边栏 **Providers** 分组有 `Grok` 入口。普通推理 Key（`XAI_API_KEY`，从 shell 环境或 `~/.hermes/.env` 读取）展示 `/v1/api-key` 真实返回的 Key 名称、服务端脱敏串、Key/团队禁用与 `team_blocked` 状态，以及 `/v1/models` 真实可达性（如当前团队 `team_blocked = true` 或 HTTP 403 无 credits/licenses 会显著提示并给出团队 Console 处理入口）。首卡为 **Console Quota**：未在 `~/.hermes/.env`（或 shell 环境）配置 `XAI_MANAGEMENT_KEY`（Management Key）时只显示未配置说明卡；配置后通过官方 Management API 画真实**后付费限额使用百分比**（`postpaid/invoice/preview` 的 `amountBeforeVat` 与 `postpaid/spending-limits` 有效限额，仅当限额大于 0 时画圆环），并以文字展示真实预付费美元余额（`prepaid/balance`）与近 30 天消费/Token 用量（`usage`）；限额为 0 或数据缺失时不硬画圆环，绝不伪造数值。Grok Build 页首卡复用同一配额面板。全程只读/账单分析查询，绝不发起计费推理请求。
 - **Tokens 用量与参考花费一目了然**：自动扫描本地日志和平台用量数据（含 Muse Code 本地 `session.jsonl` 会话日志与 Grok Build 本地 `usage.json` 会话台账），按输入、输出、缓存写入、缓存命中、思考五类 Token 细分统计，支持 Today / 近 7 天 / 近 30 天 / 自定义日期筛选、趋势图（左侧可按 Muse、Grok Build 等 Agent 筛选）、模型排行和最近记录，并给出参考成本估算（估算值非官方账单；Muse 与 Grok Build 只计入 Token 指标、不计入参考成本估算）。
@@ -80,9 +81,9 @@ Release 页面提供两种下载文件（GitHub 会把文件名里的空格显�
 - **Grok Build 本地用量台账（只读扫描，不修改）**：默认 `~/.grok/sessions/<项目目录编码>/<session-id>/usage.json`（设置环境变量 `GROK_HOME` 时默认根目录为 `$GROK_HOME/sessions`），自动避开子 agent 重复台账与 fork 继承的历史轮次，按实际模型与五类 Token 统计。
 - **被管理的 Agent 配置文件**（切换 Profile 时写入，覆盖前会自动备份到 `~/.agent-smith/backups/`）：
   - Claude Code：`~/.claude/settings.json`
-  - Codex：`~/.codex/config.toml`
   - Hermes：`~/.hermes/config.yaml` 和 `~/.hermes/.env`
   - Smart Git：`~/.smart-git/.smart-commit.jsonc`
+  - 注：Codex 的 `~/.codex/config.toml` **不在被写入列表中**——Codex 页只读展示该路径并提供「在编辑器打开」「在 Finder 中显示」入口，配置修改完全在外部编辑器中完成。
 - **iCloud 快照位置**（在 Settings「数据」页开启「同步数据库到 iCloud」后）：`~/Library/Mobile Documents/com~apple~CloudDocs/AgentSmith/`，里面有 `AgentSmith.sqlite` 和上一份备份 `AgentSmith.previous.sqlite`；Settings「数据」页有「在 Finder 中打开」按钮可直接定位，也提供「从 iCloud 恢复」。
 - **本地定时目录备份**：在 Settings「数据」页的「备份」处自选文件夹后，按所选间隔生成 `AgentSmith-日期-时间.sqlite` 备份文件。
 
